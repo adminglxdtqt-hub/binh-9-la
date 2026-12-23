@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binh 9 lá</title>
+<meta name="claude:search" content="Game bài Việt Nam chơi với bot: mỗi người 9 lá, xếp thành 3 chi theo luật bài cào tố, tránh binh lủng rồi so từng chi. Bàn chơi là chiếu cói vàng trên nền đỏ. Tương tự binh xập xám, mậu binh, Chinese poker 9 cards.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#8f1a22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Binh 9 lá">
+<style>
+:root{color-scheme:light;--red:#8f1a22;--deep:#5f0e16;--mat:#e8bd5c;--line:#d3a240;--ink:#2a1206;--jade:#0d5c4d;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff3dc;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.pt,.r{font-family:"Paytone One","Be Vietnam Pro",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:32px}h2{font-size:24px;margin-bottom:12px}
+header,footer>div,main{max-width:1040px;margin:auto;padding-inline:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+button,select{font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+.mat{color:var(--ink);border:10px solid var(--deep);border-radius:14px;padding:14px;background:repeating-linear-gradient(0deg,#0000 0 5px,#b9832a2e 5px 6px),repeating-linear-gradient(90deg,var(--mat) 0 26px,var(--line) 26px 28px)}
+#foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}
+.foe{background:#fff2cfd9;border-radius:10px;padding:8px 10px}
+.who{display:flex;align-items:center;gap:8px;font-weight:700}.who svg{width:40px;height:40px;flex:none}.who .pt{margin-left:auto;font-size:20px}
+.fr{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:5px;font-size:14px;line-height:1.2}
+.cs{display:flex;gap:4px}
+.c{position:relative;background:var(--paper);color:#1b1411;border:1px solid #6b4a2050;border-radius:7px;padding:0;box-shadow:0 2px 0 #7a51186e;display:grid;place-content:center;text-align:center;flex:none}
+.c.red{color:#c4161c}.c .r{font-size:1.25em}.c span{display:block;line-height:1}
+.sm{width:29px;height:40px;font-size:14px;border-radius:5px;min-height:0}
+.back{background:repeating-linear-gradient(45deg,#a5242c 0 4px,#7d141c 4px 8px);border:2px solid var(--paper)}
+#me{margin-top:14px;display:grid;justify-content:center;gap:8px}
+.row{display:grid;grid-template-columns:104px auto;gap:12px;align-items:center}
+.row .c{width:clamp(60px,18vw,76px);height:clamp(76px,22vw,96px);font-size:25px;min-height:0;transition:transform .12s}
+.row .cs{gap:8px}.row .c.sel{transform:translateY(-6px);outline:4px solid var(--jade)}
+.lab{background:#fff2cfd9;color:var(--ink);text-align:left;padding:8px 10px;min-height:64px;line-height:1.25}
+.lab b{display:block;font-size:14px;font-weight:600}.lab.sel{outline:4px solid var(--jade)}.lab:disabled,.row .c:disabled{cursor:default;color:var(--ink)}.row .c.red:disabled{color:#c4161c}.row .c:disabled{color:#1b1411}
+.row .c.red:disabled{color:#c4161c}
+#msg{text-align:center;font-weight:700;min-height:48px;margin:12px 0 8px;display:grid;place-content:center}
+#msg.bad{color:#93101a}
+.act{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.go{background:var(--jade);color:#fff}.alt{background:var(--paper);color:var(--ink)}
+.win{color:#0b5546}.lose{color:#93101a}
+footer{background:var(--deep);margin-top:28px;padding-block:28px}
+footer>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+label{display:block;margin-bottom:14px}select{display:block;width:100%;margin-top:4px;background:var(--paper);color:var(--ink)}
+ol,ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+#reset{background:#0000;color:#fff3dc;border:2px solid #fff3dc80}
+@media(max-width:600px){.row{grid-template-columns:88px auto;gap:8px}.row .cs{gap:6px}.row .c{width:15vw;height:21vw}.lab{padding:6px 8px}
+#foes.wait{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.wait .fr{display:none}.wait .who{flex-direction:column;gap:2px;font-size:14px;text-align:center}.wait .pt{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Binh 9 lá</h1><span>Ván <b id="no">1</b></span></header>
+<main><div class="mat"><div id="foes"></div><div id="me"></div><p id="msg" role="status"></p><div class="act" id="act"></div></div></main>
+<footer><div>
+<section><h2>Luật đang dùng</h2><ol>
+<li>Xếp 9 lá thành 3 chi. Chi 1 trên cùng nhỏ nhất, chi 3 dưới cùng lớn nhất. Sai thứ tự là binh lủng.</li>
+<li>Từ lớn đến nhỏ: sám, 3 tiên (J Q K), rồi tới điểm. 9 điểm lẻ thắng 8 điểm cặp; bằng điểm thì có cặp thắng.</li>
+<li>A lớn nhất nhưng tính 1 điểm. Lá 10, J, Q, K tính 10. Lấy số lẻ của tổng.</li>
+<li>Bằng nhau thì so quân chủ, rồi so chất: cơ, rô, tép, bích. Có cặp thì quân chủ là quân của cặp.</li></ol></section>
+<section><h2>Luật tạm, chờ nhóm chốt</h2><ul>
+<li>Từng cặp người chơi so với nhau, mỗi chi ăn hoặc thua 1 điểm.</li>
+<li>Binh lủng thua cả 3 chi với mỗi người không lủng. Hai người cùng lủng thì hoà.</li>
+<li>Cùng là cặp và cùng điểm thì so cặp nào lớn hơn trước, rồi mới so chất.</li></ul></section>
+<section><h2>Tuỳ chỉnh</h2>
+<label>Số người chơi<select id="n"><option value="2">2 người</option><option value="3">3 người</option><option value="4">4 người</option><option value="5">5 người</option></select></label>
+<label>Thắng cả 3 chi<select id="sw"><option value="0">Ăn 3 điểm</option><option value="1">Ăn gấp đôi, 6 điểm</option></select></label>
+<p>Đổi tuỳ chỉnh sẽ chia lại ván đang chơi.</p><button id="reset">Xoá điểm, chơi lại từ đầu</button><p id="off" role="status"></p></section>
+</div></footer>
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), KEY = 'binh9', NAMES = ['Bạn', 'Anh Tư', 'Chị Bảy', 'Chú Chín', 'Út'];
+const SU = ['♠', '♣', '♦', '♥'].map(s => s + '\uFE0E'), SN = ['bích', 'tép', 'rô', 'cơ'];
+const hats = ['', '<path d="M3 17 20 2l17 15Z" fill="#f2dc9b" stroke="#a87b2b"/>', '<path d="M7 26C5 5 35 5 33 26l-4-9H12Z" fill="#2a1206"/>', '<path d="M8 16q12-17 24 0l5 2H8Z" fill="#0d5c4d"/>', '<path d="m9 17 2-10 5 4 4-7 4 7 5-4 2 10Z" fill="#2a1206"/>'];
+const mouth = ['', 'M15 28q5 4 10 0', 'M15 27q5 6 10 0', 'M13 27q3-4 7 0 4-4 7 0', 'M16 28h8'];
+const face = i => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 40q2-9 14-9t14 9Z" fill="#8f1a22"/><circle cx="20" cy="22" r="11" fill="#eeb584"/><circle cx="16" cy="22" r="1.5"/><circle cx="24" cy="22" r="1.5"/><path d="${mouth[i]}" fill="none" stroke="#2a1206" stroke-width="2"/>${hats[i]}</svg>`;
+let S, timer;
+const opts = () => ({ sweep: S.sw });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const sign = x => x > 0 ? '+' + x : String(x), cls = x => x > 0 ? 'win' : x < 0 ? 'lose' : '';
+const inner = c => `<span class="r">${Engine.RN(Engine.rank(c))}</span><span>${SU[Engine.suit(c)]}</span>`;
+const red = c => Engine.suit(c) > 1 ? ' red' : '', say = c => Engine.RN(Engine.rank(c)) + ' ' + SN[Engine.suit(c)];
+
+function newRound() {
+  clearTimeout(timer);
+  S.hands = Engine.deal(S.n); S.hands[0].sort((a, b) => a - b);
+  S.shown = -1; S.sel = null; save(); draw(); 
+}
+function show() {
+  const o = opts();
+  S.hands = S.hands.map((h, i) => i ? Engine.arrange(h, o) : h);
+  S.gain = Engine.settle(S.hands, o);
+  S.gain.forEach((g, i) => S.score[i] += g);
+  S.sel = null; S.shown = matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 0;
+  save(); draw(); scrollTo(0, 0); if (S.shown < 3) step();
+}
+function step() { timer = setTimeout(() => { S.shown++; save(); draw(); if (S.shown < 3) step(); }, 900); }
+function tap(k) { // k: 0..8 là lá bài, 9..11 là cả chi
+  if (S.shown >= 0) return;
+  const h = S.hands[0], s = S.sel;
+  if (s === null || (s > 8) !== (k > 8)) S.sel = k;
+  else {
+    if (s !== k) for (let i = 0; i < (k > 8 ? 3 : 1); i++) {
+      const a = k > 8 ? (s - 9) * 3 + i : s, b = k > 8 ? (k - 9) * 3 + i : k;
+      [h[a], h[b]] = [h[b], h[a]];
+    }
+    S.sel = null;
+  }
+  save(); draw(); document.querySelector(`[data-k="${k}"]`).focus();
+}
+function draw() {
+  const o = opts(), me = S.hands[0], play = S.shown < 0, end = S.shown === 3, foul = Engine.isFoul(me, o);
+  const rd = Engine.chis(me).map(c => Engine.read(c, o));
+  $('no').textContent = S.no;
+  const pts = i => S.score[i] - (S.gain && !play && !end ? S.gain[i] : 0);
+  $('foes').className = play ? 'wait' : '';
+  $('foes').innerHTML = S.hands.slice(1).map((h, x) => {
+    const i = x + 1, d = play ? null : Engine.duel(me, h, o);
+    return `<div class="foe"><div class="who">${face(i)}<span>${NAMES[i]}</span><span class="pt" title="Tổng điểm">${sign(pts(i))}</span></div>` + Engine.chis(h).map((c, j) => {
+      const open = S.shown > j;
+      return `<div class="fr"><div class="cs">${c.map(v => open ? `<div class="c sm${red(v)}">${inner(v)}</div>` : '<div class="c sm back"></div>').join('')}</div><span>${open ? `${Engine.read(c, o).name}<br><b class="${cls(d.chi[j])}">${d.chi[j] > 0 ? 'Bạn ăn' : d.chi[j] < 0 ? 'Bạn thua' : 'Hoà'}</b>` : 'Chi ' + (j + 1)}</span></div>`;
+    }).join('') + '</div>';
+  }).join('');
+  $('me').innerHTML = `<div class="who"><span>Bài của bạn</span><span class="pt" title="Tổng điểm">${sign(pts(0))}</span></div>` + rd.map((r, j) =>
+    `<div class="row"><button class="lab${S.sel === 9 + j ? ' sel' : ''}" data-k="${9 + j}" ${play ? '' : 'disabled'} aria-pressed="${S.sel === 9 + j}"><b>Chi ${j + 1}</b>${r.name}</button><div class="cs">${me.slice(j * 3, j * 3 + 3).map((c, x) => {
+      const k = j * 3 + x; return `<button class="c${red(c)}${S.sel === k ? ' sel' : ''}" data-k="${k}" ${play ? '' : 'disabled'} aria-pressed="${S.sel === k}" aria-label="${say(c)}, chi ${j + 1}">${inner(c)}</button>`; }).join('')}</div></div>`).join('');
+  const m = $('msg'); m.className = play && foul ? 'bad' : '';
+  if (play) m.textContent = foul ? `Đang lủng: chi ${rd[0].value > rd[1].value ? '1 lớn hơn chi 2' : '2 lớn hơn chi 3'}` : S.sel === null ? 'Chạm hai lá để đổi chỗ, chạm hai tên chi để đổi cả chi' : 'Chạm vị trí muốn đổi';
+  else if (!end) m.textContent = 'Đang mở chi ' + (S.shown + 1);
+  else { const g = S.gain[0]; m.className = cls(g); m.textContent = (foul ? 'Bạn binh lủng. ' : '') + (g > 0 ? `Bạn ăn ${g} điểm` : g < 0 ? `Bạn thua ${-g} điểm` : 'Bạn huề ván này'); }
+  $('act').innerHTML = play ? `<button class="alt" id="hint">Gợi ý xếp</button><button class="go" id="done">${foul ? 'Vẫn mở bài' : 'Xong, mở bài'}</button>` : end ? '<button class="go" id="next">Chia ván mới</button>' : '';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) tap(+b.dataset.k);
+  else if (b.id === 'hint') { S.hands[0] = Engine.arrange(S.hands[0], opts()); S.sel = null; save(); draw(); $('hint').focus(); }
+  else if (b.id === 'done') show();
+  else if (b.id === 'next') { S.no++; newRound(); }
+  else if (b.id === 'reset') { S.no = 1; S.score = [0, 0, 0, 0, 0]; newRound(); }
+});
+for (const id of ['n', 'sw']) $(id).addEventListener('change', e => {
+  const v = +e.target.value;
+  if (S.shown >= 0) S.no++; // ván đã tính điểm thì sang ván mới
+  if (id === 'n') { S.n = v; S.no = 1; S.score = [0, 0, 0, 0, 0]; } else S[id] = !!v;
+  newRound();
+});
+function start(d) {
+  let old = d && d.hands ? d : null;
+  if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  S = old && old.hands ? old : { n: 4, sw: false, no: 1, score: [0, 0, 0, 0, 0] };
+  if ('pf' in S) { delete S.pf; if (S.shown >= 0) S.no++; delete S.hands; } // bản cũ: chia lại theo luật mới, giữ điểm
+  $('n').value = S.n; $('sw').value = +S.sw;
+  if (!S.hands) newRound(); else { draw(); if (S.shown >= 0 && S.shown < 3) step(); }
+}
+// Lưu cả game vào máy để chơi offline. Nơi không cho service worker thì bỏ qua.
+try {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+    .then(() => { $('off').textContent = 'Đã lưu vào máy, chơi được khi không có mạng.'; }).catch(() => {});
+} catch {}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>
